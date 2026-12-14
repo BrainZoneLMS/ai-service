@@ -71,7 +71,7 @@ class TelemetryEventRequest(BaseModel):
     courseId: str
     rankPosition: int = Field(ge=1)
     actionType: Literal["CLICK", "DISMISS", "ENROLL_ATTRIBUTED"]
-    placement: Literal["DASHBOARD", "HOME", "COURSE_DETAIL", "POST_COMPLETION"] = "HOME"
+    placement: Literal["DASHBOARD", "HOME", "COURSES", "COURSE_DETAIL", "POST_COMPLETION"] = "HOME"
 
 
 class TelemetryEventResponse(BaseModel):
