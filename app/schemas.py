@@ -13,6 +13,9 @@ class CourseRecord(BaseModel):
     level_label: str = "Trung cấp"
     instructor: str = "Giảng viên BrainZone"
     short_description: str = ""
+    description: str = ""
+    curriculum_text: str = ""
+    thumbnail_url: Optional[str] = None
     skills_gained: List[str] = Field(default_factory=list)
     tools_used: List[str] = Field(default_factory=list)
     prerequisites: List[str] = Field(default_factory=list)
@@ -42,6 +45,7 @@ class RecommendedCourseDTO(BaseModel):
     level: str
     levelLabel: str
     instructor: str
+    thumbnailUrl: Optional[str] = None
     ratingAvg: float
     ratingCount: int
     enrolledCount: int
@@ -61,6 +65,7 @@ class RecommendationResponse(BaseModel):
     strategy: str
     alphaWeight: float
     placement: str
+    dataSource: str = "seed_fallback"
     generatedAt: datetime
     items: List[RecommendedCourseDTO]
 
@@ -83,6 +88,7 @@ class TelemetryEventResponse(BaseModel):
 class RetrainResponse(BaseModel):
     status: str
     modelVersion: str
+    dataSource: str = "seed_fallback"
     artifactPath: str
     courseCount: int
     interactionCount: int
