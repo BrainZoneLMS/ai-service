@@ -230,10 +230,27 @@ def _select_top_k_with_diversity(
             selected.append(item)
             cat_counts[item.category] = cat_counts.get(item.category, 0) + 1
             if len(selected) >= limit:
-                return selected
+                break
         else:
             overflow.append(item)
-    return (selected + overflow)[:limit]
+    final_items = (selected + overflow)[:limit]
+
+    # Preserve 1 Item Cold-Start exploration slot when slicing Top-20 cached candidates down to limit >= 4
+    if (
+        config.ENABLE_NEW_ITEM_EXPLORATION_SLOT
+        and limit >= 4
+        and final_items
+        and not any(item.reason.startswith("Khóa học mới") for item in final_items)
+    ):
+        chosen_ids = {item.courseId for item in final_items}
+        best_new = next(
+            (item for item in eligible if item.courseId not in chosen_ids and item.reason.startswith("Khóa học mới")),
+            None,
+        )
+        if best_new is not None:
+            final_items[-1] = best_new
+
+    return final_items
 
 
 @app.get("/api/v1/recommendations/me", response_model=RecommendationResponse)

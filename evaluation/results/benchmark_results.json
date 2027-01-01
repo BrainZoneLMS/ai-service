@@ -1,0 +1,947 @@
+{
+  "dataset_summary": {
+    "raw_courses": 623,
+    "raw_reviews": 1454711,
+    "exact_duplicate_reviews": 934820,
+    "metadata_enriched_courses": 610,
+    "metadata_enriched_pct": 97.91,
+    "dedup_interactions_all": 505621,
+    "dedup_courses_all": 604,
+    "clean_interactions": 66093,
+    "clean_users": 23608,
+    "clean_courses": 594,
+    "sparsity_pct": 99.5287,
+    "date_min": "2015-08-07",
+    "date_max": "2020-10-10",
+    "rating_distribution": {
+      "1": 593,
+      "2": 596,
+      "3": 1922,
+      "4": 9164,
+      "5": 53818
+    },
+    "negative_reviews_le2": 1189,
+    "negative_reviews_pct": 1.8,
+    "avg_courses_per_user": 2.8,
+    "category_counts": {
+      "Computer Science": 160,
+      "Business": 140,
+      "DataScience": 70,
+      "Health": 70,
+      "Arts and Humanities": 47,
+      "General Education": 28,
+      "Social Sciences": 27,
+      "Information Technology": 23,
+      "Personal Development": 11,
+      "Physical Science and Engineering": 10,
+      "Math and Logic": 8
+    },
+    "split_cutoff_date": "2020-07-12",
+    "train_interactions": 53022,
+    "test_interactions": 13071
+  },
+  "exp1_exp2_main_and_subgroups": {
+    "n_train_interactions": 53022,
+    "n_train_users": 21097,
+    "n_items_in_cf": 574,
+    "n_cold_items": 20,
+    "n_test_users_all": 7438,
+    "n_test_users_warm": 4978,
+    "n_test_users_cold": 2460,
+    "fit_time_als_sec": 17.89,
+    "fit_time_knn_sec": 4.73,
+    "metrics_warm": {
+      "Popularity": {
+        "n_users": 4978,
+        "precision_at_5": 0.0301,
+        "precision_at_10": 0.0222,
+        "recall_at_5": 0.1081,
+        "recall_at_10": 0.1598,
+        "ndcg_at_5": 0.0725,
+        "ndcg_at_10": 0.0896,
+        "hit_rate_at_10": 0.2055,
+        "catalog_coverage_at_10": 0.0269
+      },
+      "Content-Based (TF-IDF)": {
+        "n_users": 4978,
+        "precision_at_5": 0.0264,
+        "precision_at_10": 0.0206,
+        "recall_at_5": 0.0986,
+        "recall_at_10": 0.1497,
+        "ndcg_at_5": 0.0723,
+        "ndcg_at_10": 0.0899,
+        "hit_rate_at_10": 0.1798,
+        "catalog_coverage_at_10": 0.9815
+      },
+      "CF (Item-kNN)": {
+        "n_users": 4978,
+        "precision_at_5": 0.0063,
+        "precision_at_10": 0.0056,
+        "recall_at_5": 0.0248,
+        "recall_at_10": 0.0444,
+        "ndcg_at_5": 0.0162,
+        "ndcg_at_10": 0.0227,
+        "hit_rate_at_10": 0.0554,
+        "catalog_coverage_at_10": 0.9461
+      },
+      "CF (Implicit ALS)": {
+        "n_users": 4978,
+        "precision_at_5": 0.0416,
+        "precision_at_10": 0.0286,
+        "recall_at_5": 0.1523,
+        "recall_at_10": 0.2074,
+        "ndcg_at_5": 0.1145,
+        "ndcg_at_10": 0.1332,
+        "hit_rate_at_10": 0.2423,
+        "catalog_coverage_at_10": 0.6751
+      },
+      "Hybrid (tau=3)": {
+        "n_users": 4978,
+        "precision_at_5": 0.0399,
+        "precision_at_10": 0.0274,
+        "recall_at_5": 0.1452,
+        "recall_at_10": 0.2,
+        "ndcg_at_5": 0.1088,
+        "ndcg_at_10": 0.1273,
+        "hit_rate_at_10": 0.2346,
+        "catalog_coverage_at_10": 0.9377
+      },
+      "Hybrid (tau=1)": {
+        "n_users": 4978,
+        "precision_at_5": 0.0431,
+        "precision_at_10": 0.0296,
+        "recall_at_5": 0.1582,
+        "recall_at_10": 0.2149,
+        "ndcg_at_5": 0.1193,
+        "ndcg_at_10": 0.1387,
+        "hit_rate_at_10": 0.2509,
+        "catalog_coverage_at_10": 0.8266
+      }
+    },
+    "metrics_all": {
+      "Popularity": {
+        "n_users": 7438,
+        "precision_at_5": 0.0393,
+        "precision_at_10": 0.0283,
+        "recall_at_5": 0.1134,
+        "recall_at_10": 0.1644,
+        "ndcg_at_5": 0.082,
+        "ndcg_at_10": 0.1,
+        "hit_rate_at_10": 0.2495,
+        "catalog_coverage_at_10": 0.0269
+      },
+      "Content-Based (TF-IDF)": {
+        "n_users": 7438,
+        "precision_at_5": 0.0187,
+        "precision_at_10": 0.0177,
+        "recall_at_5": 0.0681,
+        "recall_at_10": 0.1173,
+        "ndcg_at_5": 0.0503,
+        "ndcg_at_10": 0.0682,
+        "hit_rate_at_10": 0.159,
+        "catalog_coverage_at_10": 0.9815
+      },
+      "CF (Item-kNN)": {
+        "n_users": 7438,
+        "precision_at_5": 0.0052,
+        "precision_at_10": 0.0076,
+        "recall_at_5": 0.0188,
+        "recall_at_10": 0.0468,
+        "ndcg_at_5": 0.0128,
+        "ndcg_at_10": 0.0232,
+        "hit_rate_at_10": 0.0758,
+        "catalog_coverage_at_10": 0.9478
+      },
+      "CF (Implicit ALS)": {
+        "n_users": 7438,
+        "precision_at_5": 0.0289,
+        "precision_at_10": 0.023,
+        "recall_at_5": 0.1041,
+        "recall_at_10": 0.1559,
+        "ndcg_at_5": 0.0786,
+        "ndcg_at_10": 0.0971,
+        "hit_rate_at_10": 0.2009,
+        "catalog_coverage_at_10": 0.6785
+      },
+      "Hybrid (tau=3)": {
+        "n_users": 7438,
+        "precision_at_5": 0.0458,
+        "precision_at_10": 0.0318,
+        "recall_at_5": 0.1382,
+        "recall_at_10": 0.1913,
+        "ndcg_at_5": 0.1063,
+        "ndcg_at_10": 0.1252,
+        "hit_rate_at_10": 0.269,
+        "catalog_coverage_at_10": 0.9377
+      },
+      "Hybrid (tau=1)": {
+        "n_users": 7438,
+        "precision_at_5": 0.0479,
+        "precision_at_10": 0.0333,
+        "recall_at_5": 0.1469,
+        "recall_at_10": 0.2013,
+        "ndcg_at_5": 0.1134,
+        "ndcg_at_10": 0.1328,
+        "hit_rate_at_10": 0.2799,
+        "catalog_coverage_at_10": 0.8266
+      }
+    },
+    "subgroup_by_depth": {
+      "Cold-Start (n_u=0)": {
+        "n_users": 2460,
+        "models": {
+          "Popularity": {
+            "ndcg_at_10": 0.1209,
+            "recall_at_10": 0.1738,
+            "hit_rate_at_10": 0.3386
+          },
+          "Content-Based (TF-IDF)": {
+            "ndcg_at_10": 0.0242,
+            "recall_at_10": 0.0518,
+            "hit_rate_at_10": 0.1171
+          },
+          "CF (Item-kNN)": {
+            "ndcg_at_10": 0.0242,
+            "recall_at_10": 0.0518,
+            "hit_rate_at_10": 0.1171
+          },
+          "CF (Implicit ALS)": {
+            "ndcg_at_10": 0.0242,
+            "recall_at_10": 0.0518,
+            "hit_rate_at_10": 0.1171
+          },
+          "Hybrid (tau=3)": {
+            "ndcg_at_10": 0.1209,
+            "recall_at_10": 0.1738,
+            "hit_rate_at_10": 0.3386
+          },
+          "Hybrid (tau=1)": {
+            "ndcg_at_10": 0.1209,
+            "recall_at_10": 0.1738,
+            "hit_rate_at_10": 0.3386
+          }
+        }
+      },
+      "Ít lịch sử (n_u=1)": {
+        "n_users": 2881,
+        "models": {
+          "Popularity": {
+            "ndcg_at_10": 0.089,
+            "recall_at_10": 0.1659,
+            "hit_rate_at_10": 0.1972
+          },
+          "Content-Based (TF-IDF)": {
+            "ndcg_at_10": 0.0906,
+            "recall_at_10": 0.1505,
+            "hit_rate_at_10": 0.1673
+          },
+          "CF (Item-kNN)": {
+            "ndcg_at_10": 0.028,
+            "recall_at_10": 0.0541,
+            "hit_rate_at_10": 0.0632
+          },
+          "CF (Implicit ALS)": {
+            "ndcg_at_10": 0.1334,
+            "recall_at_10": 0.204,
+            "hit_rate_at_10": 0.2249
+          },
+          "Hybrid (tau=3)": {
+            "ndcg_at_10": 0.1213,
+            "recall_at_10": 0.1957,
+            "hit_rate_at_10": 0.2152
+          },
+          "Hybrid (tau=1)": {
+            "ndcg_at_10": 0.136,
+            "recall_at_10": 0.2093,
+            "hit_rate_at_10": 0.2308
+          }
+        }
+      },
+      "Trung bình (n_u=2..3)": {
+        "n_users": 1465,
+        "models": {
+          "Popularity": {
+            "ndcg_at_10": 0.0869,
+            "recall_at_10": 0.1497,
+            "hit_rate_at_10": 0.2061
+          },
+          "Content-Based (TF-IDF)": {
+            "ndcg_at_10": 0.0968,
+            "recall_at_10": 0.1646,
+            "hit_rate_at_10": 0.2096
+          },
+          "CF (Item-kNN)": {
+            "ndcg_at_10": 0.0162,
+            "recall_at_10": 0.034,
+            "hit_rate_at_10": 0.0471
+          },
+          "CF (Implicit ALS)": {
+            "ndcg_at_10": 0.141,
+            "recall_at_10": 0.2229,
+            "hit_rate_at_10": 0.2683
+          },
+          "Hybrid (tau=3)": {
+            "ndcg_at_10": 0.1435,
+            "recall_at_10": 0.2171,
+            "hit_rate_at_10": 0.2648
+          },
+          "Hybrid (tau=1)": {
+            "ndcg_at_10": 0.1525,
+            "recall_at_10": 0.2367,
+            "hit_rate_at_10": 0.284
+          }
+        }
+      },
+      "Nhiều lịch sử (n_u>=4)": {
+        "n_users": 632,
+        "models": {
+          "Popularity": {
+            "ndcg_at_10": 0.099,
+            "recall_at_10": 0.1555,
+            "hit_rate_at_10": 0.2421
+          },
+          "Content-Based (TF-IDF)": {
+            "ndcg_at_10": 0.0705,
+            "recall_at_10": 0.1115,
+            "hit_rate_at_10": 0.1677
+          },
+          "CF (Item-kNN)": {
+            "ndcg_at_10": 0.0137,
+            "recall_at_10": 0.0237,
+            "hit_rate_at_10": 0.0396
+          },
+          "CF (Implicit ALS)": {
+            "ndcg_at_10": 0.114,
+            "recall_at_10": 0.1866,
+            "hit_rate_at_10": 0.2611
+          },
+          "Hybrid (tau=3)": {
+            "ndcg_at_10": 0.1167,
+            "recall_at_10": 0.1799,
+            "hit_rate_at_10": 0.2532
+          },
+          "Hybrid (tau=1)": {
+            "ndcg_at_10": 0.1192,
+            "recall_at_10": 0.19,
+            "hit_rate_at_10": 0.2658
+          }
+        }
+      }
+    },
+    "subgroup_item_cold_start": {
+      "Popularity": {
+        "cold_item_recall_at_10": 0.0,
+        "cold_item_hits": 0,
+        "cold_item_total": 53,
+        "warm_item_recall_at_10": 0.1579,
+        "warm_item_hits": 1103,
+        "warm_item_total": 6986
+      },
+      "Content-Based (TF-IDF)": {
+        "cold_item_recall_at_10": 0.0943,
+        "cold_item_hits": 5,
+        "cold_item_total": 53,
+        "warm_item_recall_at_10": 0.1457,
+        "warm_item_hits": 1018,
+        "warm_item_total": 6986
+      },
+      "CF (Item-kNN)": {
+        "cold_item_recall_at_10": 0.0,
+        "cold_item_hits": 0,
+        "cold_item_total": 53,
+        "warm_item_recall_at_10": 0.0398,
+        "warm_item_hits": 278,
+        "warm_item_total": 6986
+      },
+      "CF (Implicit ALS)": {
+        "cold_item_recall_at_10": 0.0,
+        "cold_item_hits": 0,
+        "cold_item_total": 53,
+        "warm_item_recall_at_10": 0.2037,
+        "warm_item_hits": 1423,
+        "warm_item_total": 6986
+      },
+      "Hybrid (tau=3)": {
+        "cold_item_recall_at_10": 0.0189,
+        "cold_item_hits": 1,
+        "cold_item_total": 53,
+        "warm_item_recall_at_10": 0.1951,
+        "warm_item_hits": 1363,
+        "warm_item_total": 6986
+      },
+      "Hybrid (tau=1)": {
+        "cold_item_recall_at_10": 0.0,
+        "cold_item_hits": 0,
+        "cold_item_total": 53,
+        "warm_item_recall_at_10": 0.2109,
+        "warm_item_hits": 1473,
+        "warm_item_total": 6986
+      }
+    },
+    "subgroup_by_domain": {
+      "Computer Science": {
+        "total_gt_events": 2375,
+        "models": {
+          "Popularity": 0.136,
+          "Content-Based (TF-IDF)": 0.1785,
+          "CF (Item-kNN)": 0.04,
+          "CF (Implicit ALS)": 0.2223,
+          "Hybrid (tau=3)": 0.2295,
+          "Hybrid (tau=1)": 0.2446
+        }
+      },
+      "Business": {
+        "total_gt_events": 1525,
+        "models": {
+          "Popularity": 0.2374,
+          "Content-Based (TF-IDF)": 0.1423,
+          "CF (Item-kNN)": 0.0459,
+          "CF (Implicit ALS)": 0.1974,
+          "Hybrid (tau=3)": 0.183,
+          "Hybrid (tau=1)": 0.1941
+        }
+      },
+      "Health": {
+        "total_gt_events": 941,
+        "models": {
+          "Popularity": 0.3061,
+          "Content-Based (TF-IDF)": 0.1254,
+          "CF (Item-kNN)": 0.0436,
+          "CF (Implicit ALS)": 0.2444,
+          "Hybrid (tau=3)": 0.2136,
+          "Hybrid (tau=1)": 0.238
+        }
+      },
+      "DataScience": {
+        "total_gt_events": 670,
+        "models": {
+          "Popularity": 0.0239,
+          "Content-Based (TF-IDF)": 0.0851,
+          "CF (Item-kNN)": 0.0373,
+          "CF (Implicit ALS)": 0.1433,
+          "Hybrid (tau=3)": 0.1448,
+          "Hybrid (tau=1)": 0.1642
+        }
+      },
+      "General Education": {
+        "total_gt_events": 387,
+        "models": {
+          "Popularity": 0.0,
+          "Content-Based (TF-IDF)": 0.1576,
+          "CF (Item-kNN)": 0.0233,
+          "CF (Implicit ALS)": 0.1783,
+          "Hybrid (tau=3)": 0.1654,
+          "Hybrid (tau=1)": 0.1654
+        }
+      },
+      "Information Technology": {
+        "total_gt_events": 382,
+        "models": {
+          "Popularity": 0.0,
+          "Content-Based (TF-IDF)": 0.2435,
+          "CF (Item-kNN)": 0.0445,
+          "CF (Implicit ALS)": 0.2801,
+          "Hybrid (tau=3)": 0.2644,
+          "Hybrid (tau=1)": 0.2827
+        }
+      },
+      "Arts and Humanities": {
+        "total_gt_events": 339,
+        "models": {
+          "Popularity": 0.1563,
+          "Content-Based (TF-IDF)": 0.0767,
+          "CF (Item-kNN)": 0.0324,
+          "CF (Implicit ALS)": 0.1091,
+          "Hybrid (tau=3)": 0.1091,
+          "Hybrid (tau=1)": 0.1062
+        }
+      },
+      "Personal Development": {
+        "total_gt_events": 153,
+        "models": {
+          "Popularity": 0.3987,
+          "Content-Based (TF-IDF)": 0.0196,
+          "CF (Item-kNN)": 0.0327,
+          "CF (Implicit ALS)": 0.2222,
+          "Hybrid (tau=3)": 0.085,
+          "Hybrid (tau=1)": 0.1765
+        }
+      },
+      "Social Sciences": {
+        "total_gt_events": 123,
+        "models": {
+          "Popularity": 0.0,
+          "Content-Based (TF-IDF)": 0.0813,
+          "CF (Item-kNN)": 0.0081,
+          "CF (Implicit ALS)": 0.0569,
+          "Hybrid (tau=3)": 0.0813,
+          "Hybrid (tau=1)": 0.0813
+        }
+      },
+      "Physical Science and Engineering": {
+        "total_gt_events": 95,
+        "models": {
+          "Popularity": 0.0,
+          "Content-Based (TF-IDF)": 0.0737,
+          "CF (Item-kNN)": 0.0421,
+          "CF (Implicit ALS)": 0.0632,
+          "Hybrid (tau=3)": 0.0842,
+          "Hybrid (tau=1)": 0.0842
+        }
+      },
+      "Math and Logic": {
+        "total_gt_events": 49,
+        "models": {
+          "Popularity": 0.0,
+          "Content-Based (TF-IDF)": 0.1429,
+          "CF (Item-kNN)": 0.0,
+          "CF (Implicit ALS)": 0.1633,
+          "Hybrid (tau=3)": 0.1837,
+          "Hybrid (tau=1)": 0.1837
+        }
+      }
+    },
+    "tau_sweep": [
+      {
+        "tau": 0.5,
+        "warm_ndcg10": 0.14,
+        "warm_recall10": 0.2162,
+        "warm_precision10": 0.0298,
+        "warm_coverage10": 0.7862,
+        "all_ndcg10": 0.1336
+      },
+      {
+        "tau": 1.0,
+        "warm_ndcg10": 0.1387,
+        "warm_recall10": 0.2149,
+        "warm_precision10": 0.0296,
+        "warm_coverage10": 0.8266,
+        "all_ndcg10": 0.1328
+      },
+      {
+        "tau": 2.0,
+        "warm_ndcg10": 0.1323,
+        "warm_recall10": 0.2084,
+        "warm_precision10": 0.0285,
+        "warm_coverage10": 0.9057,
+        "all_ndcg10": 0.1285
+      },
+      {
+        "tau": 3.0,
+        "warm_ndcg10": 0.1273,
+        "warm_recall10": 0.2,
+        "warm_precision10": 0.0274,
+        "warm_coverage10": 0.9377,
+        "all_ndcg10": 0.1252
+      },
+      {
+        "tau": 5.0,
+        "warm_ndcg10": 0.1187,
+        "warm_recall10": 0.1885,
+        "warm_precision10": 0.0258,
+        "warm_coverage10": 0.9545,
+        "all_ndcg10": 0.1194
+      },
+      {
+        "tau": 10.0,
+        "warm_ndcg10": 0.1079,
+        "warm_recall10": 0.1741,
+        "warm_precision10": 0.0241,
+        "warm_coverage10": 0.9781,
+        "all_ndcg10": 0.1122
+      }
+    ]
+  },
+  "exp1b_explicit_rating_rmse_mae": {
+    "all_test": {
+      "n_test_ratings": 13071,
+      "global_mean_rmse": 0.6093,
+      "global_mean_mae": 0.4071,
+      "course_avg_rmse": 0.5938,
+      "course_avg_mae": 0.3683,
+      "biased_mf_rmse": 0.586,
+      "biased_mf_mae": 0.36
+    },
+    "warm_test": {
+      "n_test_ratings": 7174,
+      "global_mean_rmse": 0.6457,
+      "global_mean_mae": 0.4225,
+      "course_avg_rmse": 0.6241,
+      "course_avg_mae": 0.3802,
+      "biased_mf_rmse": 0.6133,
+      "biased_mf_mae": 0.3631
+    }
+  },
+  "exp3_longitudinal_retraining": [
+    {
+      "stage": "T1",
+      "train_fraction_pct": 25,
+      "cutoff_date": "2018-05-02",
+      "train_interactions": 13270,
+      "train_users": 7033,
+      "items_in_cf": 379,
+      "test_warm_users": 1082,
+      "test_warm_ratio_pct": 14.55,
+      "hybrid_tau3_all_ndcg10": 0.0625,
+      "hybrid_tau1_all_ndcg10": 0.0626,
+      "hybrid_tau1_all_recall10": 0.0938,
+      "hybrid_tau1_all_precision10": 0.0161,
+      "hybrid_tau1_all_coverage10": 0.638,
+      "hybrid_tau1_warm_ndcg10": 0.0356,
+      "pop_all_ndcg10": 0.0669
+    },
+    {
+      "stage": "T2",
+      "train_fraction_pct": 50,
+      "cutoff_date": "2019-10-24",
+      "train_interactions": 26520,
+      "train_users": 12149,
+      "items_in_cf": 498,
+      "test_warm_users": 1909,
+      "test_warm_ratio_pct": 25.67,
+      "hybrid_tau3_all_ndcg10": 0.0736,
+      "hybrid_tau1_all_ndcg10": 0.0744,
+      "hybrid_tau1_all_recall10": 0.1239,
+      "hybrid_tau1_all_precision10": 0.0214,
+      "hybrid_tau1_all_coverage10": 0.7424,
+      "hybrid_tau1_warm_ndcg10": 0.0436,
+      "pop_all_ndcg10": 0.0824
+    },
+    {
+      "stage": "T3",
+      "train_fraction_pct": 75,
+      "cutoff_date": "2020-05-12",
+      "train_interactions": 39836,
+      "train_users": 17103,
+      "items_in_cf": 557,
+      "test_warm_users": 3022,
+      "test_warm_ratio_pct": 40.63,
+      "hybrid_tau3_all_ndcg10": 0.0846,
+      "hybrid_tau1_all_ndcg10": 0.0857,
+      "hybrid_tau1_all_recall10": 0.1436,
+      "hybrid_tau1_all_precision10": 0.0246,
+      "hybrid_tau1_all_coverage10": 0.8081,
+      "hybrid_tau1_warm_ndcg10": 0.0672,
+      "pop_all_ndcg10": 0.0934
+    },
+    {
+      "stage": "T4",
+      "train_fraction_pct": 100,
+      "cutoff_date": "2020-07-12",
+      "train_interactions": 53022,
+      "train_users": 21097,
+      "items_in_cf": 574,
+      "test_warm_users": 4978,
+      "test_warm_ratio_pct": 66.93,
+      "hybrid_tau3_all_ndcg10": 0.1245,
+      "hybrid_tau1_all_ndcg10": 0.1325,
+      "hybrid_tau1_all_recall10": 0.201,
+      "hybrid_tau1_all_precision10": 0.0332,
+      "hybrid_tau1_all_coverage10": 0.8283,
+      "hybrid_tau1_warm_ndcg10": 0.1382,
+      "pop_all_ndcg10": 0.1
+    }
+  ],
+  "exp4_hyperparameter_tau": [
+    {
+      "tau": 0.5,
+      "warm_ndcg10": 0.14,
+      "warm_recall10": 0.2162,
+      "warm_precision10": 0.0298,
+      "warm_coverage10": 0.7862,
+      "all_ndcg10": 0.1336
+    },
+    {
+      "tau": 1.0,
+      "warm_ndcg10": 0.1387,
+      "warm_recall10": 0.2149,
+      "warm_precision10": 0.0296,
+      "warm_coverage10": 0.8266,
+      "all_ndcg10": 0.1328
+    },
+    {
+      "tau": 2.0,
+      "warm_ndcg10": 0.1323,
+      "warm_recall10": 0.2084,
+      "warm_precision10": 0.0285,
+      "warm_coverage10": 0.9057,
+      "all_ndcg10": 0.1285
+    },
+    {
+      "tau": 3.0,
+      "warm_ndcg10": 0.1273,
+      "warm_recall10": 0.2,
+      "warm_precision10": 0.0274,
+      "warm_coverage10": 0.9377,
+      "all_ndcg10": 0.1252
+    },
+    {
+      "tau": 5.0,
+      "warm_ndcg10": 0.1187,
+      "warm_recall10": 0.1885,
+      "warm_precision10": 0.0258,
+      "warm_coverage10": 0.9545,
+      "all_ndcg10": 0.1194
+    },
+    {
+      "tau": 10.0,
+      "warm_ndcg10": 0.1079,
+      "warm_recall10": 0.1741,
+      "warm_precision10": 0.0241,
+      "warm_coverage10": 0.9781,
+      "all_ndcg10": 0.1122
+    }
+  ],
+  "exp4_hyperparameter_factors": [
+    {
+      "factors": 8,
+      "als_fit_sec": 11.27,
+      "als_warm_ndcg10": 0.1197,
+      "hybrid_tau3_warm_ndcg10": 0.1235,
+      "hybrid_tau1_warm_ndcg10": 0.1305,
+      "hybrid_tau1_warm_coverage10": 0.7256
+    },
+    {
+      "factors": 16,
+      "als_fit_sec": 14.77,
+      "als_warm_ndcg10": 0.1326,
+      "hybrid_tau3_warm_ndcg10": 0.127,
+      "hybrid_tau1_warm_ndcg10": 0.1396,
+      "hybrid_tau1_warm_coverage10": 0.7828
+    },
+    {
+      "factors": 24,
+      "als_fit_sec": 12.75,
+      "als_warm_ndcg10": 0.13,
+      "hybrid_tau3_warm_ndcg10": 0.1263,
+      "hybrid_tau1_warm_ndcg10": 0.1382,
+      "hybrid_tau1_warm_coverage10": 0.8283
+    },
+    {
+      "factors": 32,
+      "als_fit_sec": 13.83,
+      "als_warm_ndcg10": 0.1315,
+      "hybrid_tau3_warm_ndcg10": 0.1249,
+      "hybrid_tau1_warm_ndcg10": 0.1365,
+      "hybrid_tau1_warm_coverage10": 0.8653
+    },
+    {
+      "factors": 48,
+      "als_fit_sec": 17.01,
+      "als_warm_ndcg10": 0.1328,
+      "hybrid_tau3_warm_ndcg10": 0.1268,
+      "hybrid_tau1_warm_ndcg10": 0.1382,
+      "hybrid_tau1_warm_coverage10": 0.8855
+    }
+  ],
+  "exp5_data_poisoning": {
+    "target_course_id": "probabilistic-models-in-nlp",
+    "target_course_title": "Natural Language Processing with Probabilistic Models",
+    "target_train_reviews": 1,
+    "scenarios": [
+      {
+        "n_bots": 0,
+        "no_guard_top10_pct": 0.34,
+        "no_guard_top10_pct_count": 1,
+        "evaluated_users": 298,
+        "with_guard_top10_pct": 0.34,
+        "with_guard_top10_pct_count": 1
+      },
+      {
+        "n_bots": 50,
+        "no_guard_top10_pct": 0.34,
+        "no_guard_top10_pct_count": 1,
+        "evaluated_users": 298,
+        "with_guard_top10_pct": 0.34,
+        "with_guard_top10_pct_count": 1
+      },
+      {
+        "n_bots": 200,
+        "no_guard_top10_pct": 2.35,
+        "no_guard_top10_pct_count": 7,
+        "evaluated_users": 298,
+        "with_guard_top10_pct": 0.34,
+        "with_guard_top10_pct_count": 1
+      },
+      {
+        "n_bots": 500,
+        "no_guard_top10_pct": 5.37,
+        "no_guard_top10_pct_count": 16,
+        "evaluated_users": 298,
+        "with_guard_top10_pct": 0.34,
+        "with_guard_top10_pct_count": 1
+      }
+    ]
+  },
+  "exp6_system_latency_and_cases": {
+    "brainzone_seed_artifact_kb": 21.16,
+    "coursera_2000u_594c_fit_sec": 9.42,
+    "coursera_2000u_594c_artifact_mb": 12.33,
+    "latency_me_cache_miss": {
+      "n_requests": 60,
+      "mean_ms": 11.83,
+      "p50_ms": 11.65,
+      "p95_ms": 16.06,
+      "p99_ms": 16.77
+    },
+    "latency_me_cache_hit": {
+      "n_requests": 180,
+      "mean_ms": 8.72,
+      "p50_ms": 8.55,
+      "p95_ms": 12.02,
+      "p99_ms": 13.4
+    },
+    "latency_related_cache_hit": {
+      "n_requests": 120,
+      "mean_ms": 8.28,
+      "p50_ms": 7.95,
+      "p95_ms": 11.34,
+      "p99_ms": 12.34
+    },
+    "latency_telemetry_post": {
+      "n_requests": 100,
+      "mean_ms": 8.63,
+      "p50_ms": 8.39,
+      "p95_ms": 12.57,
+      "p99_ms": 15.45
+    },
+    "brainzone_case_studies": {
+      "guest_cold_start": {
+        "strategy": "COLD_START_BAYESIAN_POPULAR",
+        "alphaWeight": 0.0,
+        "items": [
+          {
+            "courseId": "rec-python-scikit",
+            "title": "Học máy Ứng dụng với Python và Scikit-learn",
+            "matchScore": 97,
+            "reason": "Khóa học nổi bật ngành Trí tuệ nhân tạo",
+            "reasonType": "POPULAR"
+          },
+          {
+            "courseId": "rec-spring-boot-microservices",
+            "title": "Spring Boot 4 & Kiến trúc Microservices Thực chiến",
+            "matchScore": 97,
+            "reason": "Khóa học nổi bật ngành Backend Engineering",
+            "reasonType": "POPULAR"
+          },
+          {
+            "courseId": "rec-system-design",
+            "title": "Thiết kế Hệ thống Chịu tải Cao & Resilience Patterns",
+            "matchScore": 97,
+            "reason": "Khóa học nổi bật ngành Kiến trúc Phần mềm",
+            "reasonType": "POPULAR"
+          },
+          {
+            "courseId": "rec-kafka-streaming",
+            "title": "Apache Kafka & Kiến trúc Hướng Sự kiện (EDA)",
+            "matchScore": 87,
+            "reason": "Khóa học nổi bật ngành Backend Engineering",
+            "reasonType": "POPULAR"
+          }
+        ]
+      },
+      "onboarding_ai": {
+        "strategy": "COLD_START_ONBOARDING_CB",
+        "alphaWeight": 0.0,
+        "items": [
+          {
+            "courseId": "rec-python-scikit",
+            "title": "Học máy Ứng dụng với Python và Scikit-learn",
+            "matchScore": 97,
+            "reason": "Khớp chủ đề quan tâm ngành Trí tuệ nhân tạo",
+            "reasonType": "CONTENT"
+          },
+          {
+            "courseId": "rec-kafka-streaming",
+            "title": "Apache Kafka & Kiến trúc Hướng Sự kiện (EDA)",
+            "matchScore": 78,
+            "reason": "Khớp chủ đề quan tâm ngành Backend Engineering",
+            "reasonType": "CONTENT"
+          },
+          {
+            "courseId": "rec-system-design",
+            "title": "Thiết kế Hệ thống Chịu tải Cao & Resilience Patterns",
+            "matchScore": 78,
+            "reason": "Khớp chủ đề quan tâm ngành Kiến trúc Phần mềm",
+            "reasonType": "CONTENT"
+          },
+          {
+            "courseId": "rec-react-typescript",
+            "title": "React 19 & Kiến trúc Frontend Đa nền tảng",
+            "matchScore": 78,
+            "reason": "Khớp chủ đề quan tâm ngành Frontend Development",
+            "reasonType": "CONTENT"
+          }
+        ]
+      },
+      "warm_backend_stu001": {
+        "strategy": "HYBRID_ADAPTIVE",
+        "alphaWeight": 0.5,
+        "items": [
+          {
+            "courseId": "rec-system-design",
+            "title": "Thiết kế Hệ thống Chịu tải Cao & Resilience Patterns",
+            "matchScore": 82,
+            "reason": "Học viên có lộ trình tương tự đã chọn",
+            "reasonType": "COLLABORATIVE"
+          },
+          {
+            "courseId": "rec-kafka-streaming",
+            "title": "Apache Kafka & Kiến trúc Hướng Sự kiện (EDA)",
+            "matchScore": 81,
+            "reason": "Phù hợp sau khóa Java Core 21",
+            "reasonType": "HYBRID"
+          },
+          {
+            "courseId": "rec-docker-devops",
+            "title": "Docker Compose & Triển khai Hệ thống Phân tán",
+            "matchScore": 79,
+            "reason": "Phù hợp sau khóa Java Core 21",
+            "reasonType": "HYBRID"
+          },
+          {
+            "courseId": "rec-react-typescript",
+            "title": "React 19 & Kiến trúc Frontend Đa nền tảng",
+            "matchScore": 79,
+            "reason": "Phù hợp sau khóa Java Core 21",
+            "reasonType": "HYBRID"
+          }
+        ]
+      },
+      "related_java_core": {
+        "strategy": "ITEM_HYBRID_SIMILARITY",
+        "alphaWeight": 0.35,
+        "items": [
+          {
+            "courseId": "rec-spring-boot-microservices",
+            "title": "Spring Boot 4 & Kiến trúc Microservices Thực chiến",
+            "matchScore": 85,
+            "reason": "Lộ trình nâng cấp từ Cơ bản",
+            "reasonType": "CONTENT"
+          },
+          {
+            "courseId": "rec-docker-devops",
+            "title": "Docker Compose & Triển khai Hệ thống Phân tán",
+            "matchScore": 82,
+            "reason": "Nội dung tương đồng với Java Core 21 & Lập trình",
+            "reasonType": "HYBRID"
+          },
+          {
+            "courseId": "rec-postgresql-tuning",
+            "title": "PostgreSQL 16: Thiết kế CSDL & Tối ưu Truy vấn",
+            "matchScore": 82,
+            "reason": "Nội dung tương đồng với Java Core 21 & Lập trình",
+            "reasonType": "HYBRID"
+          },
+          {
+            "courseId": "rec-system-design",
+            "title": "Thiết kế Hệ thống Chịu tải Cao & Resilience Patterns",
+            "matchScore": 81,
+            "reason": "Nội dung tương đồng với Java Core 21 & Lập trình",
+            "reasonType": "HYBRID"
+          }
+        ]
+      }
+    }
+  }
+}
