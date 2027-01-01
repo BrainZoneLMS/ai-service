@@ -50,7 +50,7 @@ def test_personalized_hybrid_recommendations_exclude_enrolled():
     assert res.status_code == 200
     body = res.json()
     assert body["strategy"] == "HYBRID_ADAPTIVE"
-    assert body["alphaWeight"] == 0.5  # n_u = 3, tau = 3 -> 3/(3+3) = 0.5
+    assert body["alphaWeight"] == 0.75  # n_u = 3, tau = 1.0 -> 3/(3+1) = 0.75
     returned_ids = {item["courseId"] for item in body["items"]}
     # stu-001 already enrolled in java, spring-boot, postgresql
     assert "rec-java-core-oop" not in returned_ids
@@ -361,7 +361,7 @@ def test_fetch_lms_training_data_from_mock_postgres():
     assert len(live_engine.courses) == 2  # DRAFT excluded
     recs, alpha, strategy = live_engine.recommend_for_user(stu_verified, limit=4)
     assert strategy == "HYBRID_ADAPTIVE"
-    assert alpha == 0.25  # n_u = 1, tau = 3 -> 1/4 = 0.25
+    assert alpha == 0.5  # n_u = 1, tau = 1.0 -> 1/(1+1) = 0.5
     assert [r.courseId for r in recs] == [c1]
     assert recs[0].thumbnailUrl == "http://localhost:9000/lms-docs/spring.png"
 
@@ -451,3 +451,53 @@ def test_empty_catalog_graceful_handling():
     rel_items, rel_strategy = empty_engine.recommend_related_courses("any-id", limit=4)
     assert rel_items == []
     assert rel_strategy == "EMPTY_CATALOG"
+
+
+def test_bilingual_stopwords_compact_artifact_and_new_item_exploration_slot():
+    """Verify Vietnamese stopwords, compact joblib payload (no dense m x n matrix), and exploration slot."""
+    import joblib
+    import numpy as np
+    from app.ml_engine import _compute_item_knn_scores
+
+    eng = HybridRecommenderEngine()
+    courses = get_seed_courses() + [
+        CourseRecord(
+            course_id="rec-new-spring-security",
+            title="Spring Boot 4 & Bảo mật Microservices với Java 21",
+            category="Backend Engineering",
+            level="ADVANCED",
+            short_description="Bảo mật JWT, OAuth2 và Spring Boot 4 trên Java 21.",
+            skills_gained=["Java 21", "Spring Boot 4", "Microservices", "PostgreSQL"],
+            tools_used=["Spring Boot", "PostgreSQL", "Docker"],
+            status="PUBLISHED",
+        )
+    ]
+    eng.fit(courses, get_seed_interactions(), version_tag="test-compact-v1")
+    try:
+        # 1. Vietnamese stopword 'của' / 'và' should not pollute vocabulary while 'java' stays
+        vocab = eng.vectorizer.vocabulary_
+        assert "của" not in vocab
+        assert "và" not in vocab
+        assert "java" in vocab
+
+        # 2. Compact artifact excludes dense m x n cf_pred_matrix
+        payload = joblib.load(eng.artifact_path)
+        assert "cf_pred_matrix" not in payload
+        assert "P" in payload and "Q" in payload and "item_cf_sim" in payload
+
+        # 3. Exploration slot guarantees relevant brand-new course enters Top-4 even with tau=1.0
+        assert eng.course_idx["rec-new-spring-security"] not in eng.items_in_cf
+        recs, alpha, strategy = eng.recommend_for_user("stu-001", limit=4)
+        assert strategy == "HYBRID_ADAPTIVE"
+        assert alpha == 0.75
+        assert any(r.courseId == "rec-new-spring-security" for r in recs)
+
+        # 4. Vectorized Item-kNN returns valid bounded non-negative scores
+        preds, sim = _compute_item_knn_scores(eng.Z_matrix, k=5)
+        assert preds.shape == eng.Z_matrix.shape
+        assert np.all(preds >= 0.0)
+        assert np.allclose(np.diag(sim), 0.0)
+    finally:
+        if eng.artifact_path and eng.artifact_path.exists():
+            eng.artifact_path.unlink()
+

@@ -23,6 +23,26 @@ from sklearn.metrics.pairwise import cosine_similarity
 from . import config
 from .schemas import CourseRecord, InteractionRecord, RecommendedCourseDTO
 
+# Curated bilingual Vietnamese + English stopwords for course metadata TF-IDF.
+# Preserves all technical identifiers (java, sql, ai, ml, ui, ux, ci, cd, c++, etc.).
+BILINGUAL_STOPWORDS: List[str] = sorted(
+    {
+        # Vietnamese function words
+        "và", "của", "cho", "với", "các", "những", "được", "trong", "trên", "dưới",
+        "từ", "đến", "một", "là", "có", "không", "này", "đó", "khi", "theo", "về",
+        "tại", "qua", "cùng", "như", "bằng", "sau", "trước", "giữa", "hoặc", "hay",
+        "cũng", "đã", "đang", "sẽ", "để", "nhiều", "hơn", "nhất", "rất", "bạn", "học",
+        "khóa", "bài", "chương", "phần", "cách", "việc", "người", "dùng", "giúp",
+        # English function words
+        "the", "and", "for", "with", "from", "this", "that", "these", "those", "you",
+        "your", "will", "into", "using", "use", "used", "are", "was", "were", "have",
+        "has", "had", "can", "could", "should", "would", "about", "through", "between",
+        "how", "what", "when", "where", "which", "who", "why", "all", "any", "each",
+        "more", "most", "other", "some", "such", "than", "then", "too", "very", "also",
+        "course", "courses", "learn", "learning", "introduction", "module", "week",
+    }
+)
+
 
 def _minmax_normalize(arr: np.ndarray) -> np.ndarray:
     if arr.size == 0:
@@ -86,30 +106,41 @@ def _fit_implicit_als(
     return P, Q
 
 
+def _compute_user_knn_scores(z_row: np.ndarray, pos_item_sim: np.ndarray, k: int = 5) -> np.ndarray:
+    """Exact vectorized Item-based k-NN prediction for a single user (Eq. 2.6, positive neighbors only)."""
+    n_items = pos_item_sim.shape[0]
+    preds = np.zeros(n_items, dtype=float)
+    pos_items = np.flatnonzero(z_row > 0)
+    if pos_items.size == 0:
+        return preds
+
+    z_u = z_row[pos_items]
+    sub_sim = pos_item_sim[:, pos_items]
+    if pos_items.size <= k:
+        denom = sub_sim.sum(axis=1)
+        mask = denom > 0
+        preds[mask] = (sub_sim[mask] @ z_u) / denom[mask]
+    else:
+        top_idx = np.argpartition(sub_sim, -k, axis=1)[:, -k:]
+        rows = np.arange(n_items)[:, None]
+        top_sims = sub_sim[rows, top_idx]
+        denom = top_sims.sum(axis=1)
+        mask = denom > 0
+        top_z = z_u[top_idx[mask]]
+        preds[mask] = (top_sims[mask] * top_z).sum(axis=1) / denom[mask]
+    return preds
+
+
 def _compute_item_knn_scores(Z: np.ndarray, k: int = 5) -> Tuple[np.ndarray, np.ndarray]:
-    """Item-based k-NN on non-negative implicit matrix Z with positive neighbors only (Eq. 2.6)."""
+    """Exact vectorized Item-based k-NN on non-negative implicit matrix Z with positive neighbors only (Eq. 2.6)."""
     n_users, n_items = Z.shape
     item_sim = cosine_similarity(Z.T)
     np.fill_diagonal(item_sim, 0.0)
+    pos_sim = np.maximum(item_sim, 0.0)
     preds = np.zeros((n_users, n_items), dtype=float)
 
     for u in range(n_users):
-        pos_items = np.where(Z[u] > 0)[0]
-        if len(pos_items) == 0:
-            continue
-        for i in range(n_items):
-            sims = item_sim[i, pos_items]
-            valid_mask = sims > 0
-            if not np.any(valid_mask):
-                continue
-            valid_items = pos_items[valid_mask]
-            valid_sims = sims[valid_mask]
-            top_order = np.argsort(valid_sims)[::-1][:k]
-            chosen_items = valid_items[top_order]
-            chosen_sims = valid_sims[top_order]
-            denom = float(np.sum(np.abs(chosen_sims)))
-            if denom > 0:
-                preds[u, i] = float(np.dot(chosen_sims, Z[u, chosen_items]) / denom)
+        preds[u] = _compute_user_knn_scores(Z[u], pos_sim, k=k)
 
     return preds, item_sim
 
@@ -128,8 +159,8 @@ class HybridRecommenderEngine:
         self.cb_sim_matrix: Optional[np.ndarray] = None
         self.P: Optional[np.ndarray] = None
         self.Q: Optional[np.ndarray] = None
-        self.cf_pred_matrix: Optional[np.ndarray] = None
         self.item_cf_sim: Optional[np.ndarray] = None
+        self.pos_item_cf_sim: Optional[np.ndarray] = None
         self.Z_matrix: Optional[np.ndarray] = None
         self.bayesian_scores: Optional[np.ndarray] = None
         self.user_deep_counts: Dict[str, int] = {}
@@ -200,8 +231,8 @@ class HybridRecommenderEngine:
             self.cb_sim_matrix = np.zeros((0, 0), dtype=float)
             self.P = np.zeros((0, 1), dtype=float)
             self.Q = np.zeros((0, 1), dtype=float)
-            self.cf_pred_matrix = np.zeros((0, 0), dtype=float)
             self.item_cf_sim = np.zeros((0, 0), dtype=float)
+            self.pos_item_cf_sim = np.zeros((0, 0), dtype=float)
             self.Z_matrix = np.zeros((0, 0), dtype=float)
             self.bayesian_scores = np.zeros((0,), dtype=float)
             self.user_deep_counts = {}
@@ -217,7 +248,7 @@ class HybridRecommenderEngine:
             self.artifact_path = None
             return self.offline_metrics
 
-        # 1. Content-Based branch: TF-IDF (Eq. 2.2) + Cosine Similarity (Eq. 2.3)
+        # 1. Content-Based branch: TF-IDF (Eq. 2.2) with bilingual VI/EN stopwords + Cosine Similarity (Eq. 2.3)
         docs = [self._build_course_document(c) or c.title for c in self.courses]
         self.vectorizer = TfidfVectorizer(
             lowercase=True,
@@ -225,8 +256,20 @@ class HybridRecommenderEngine:
             max_features=10000,
             norm="l2",
             smooth_idf=True,
+            stop_words=BILINGUAL_STOPWORDS,
         )
-        self.tfidf_matrix = self.vectorizer.fit_transform(docs)
+        try:
+            self.tfidf_matrix = self.vectorizer.fit_transform(docs)
+        except ValueError:
+            # Fallback without stopword pruning if tiny catalog contains only stopword tokens
+            self.vectorizer = TfidfVectorizer(
+                lowercase=True,
+                ngram_range=(1, 2),
+                max_features=10000,
+                norm="l2",
+                smooth_idf=True,
+            )
+            self.tfidf_matrix = self.vectorizer.fit_transform(docs)
         self.cb_sim_matrix = cosine_similarity(self.tfidf_matrix)
 
         # 2. Bayesian Average popularity s_i^POP (Eq. 3.3)
@@ -282,7 +325,8 @@ class HybridRecommenderEngine:
         # Track I_CF = courses with at least 1 valid positive interaction
         self.items_in_cf = {i for i in range(n_items) if n_users > 0 and np.any(self.Z_matrix[:, i] > 0)}
 
-        # 4. Collaborative Filtering: Exact Implicit ALS (Eq. 2.10, 2.11) + Item-kNN (Eq. 2.6)
+        # 4. Collaborative Filtering: Exact Implicit ALS (Eq. 2.10, 2.11) + Item-kNN similarity (Eq. 2.6)
+        # Keep only compact factors (P, Q) and item_cf_sim (n x n) instead of materializing an m x n dense matrix.
         if n_users >= 2 and len(self.items_in_cf) >= 2 and n_items >= 2:
             n_factors = max(1, min(config.SVD_COMPONENTS, n_users - 1, n_items - 1))
             self.P, self.Q = _fit_implicit_als(
@@ -292,16 +336,14 @@ class HybridRecommenderEngine:
                 reg_lambda=0.1,
                 iterations=12,
             )
-            als_scores = self.P @ self.Q.T
-            knn_scores, self.item_cf_sim = _compute_item_knn_scores(self.Z_matrix, k=5)
-            self.cf_pred_matrix = np.zeros((n_users, n_items), dtype=float)
-            for u in range(n_users):
-                self.cf_pred_matrix[u] = 0.70 * _minmax_normalize(als_scores[u]) + 0.30 * _minmax_normalize(knn_scores[u])
+            self.item_cf_sim = cosine_similarity(self.Z_matrix.T)
+            np.fill_diagonal(self.item_cf_sim, 0.0)
+            self.pos_item_cf_sim = np.maximum(self.item_cf_sim, 0.0)
         else:
             self.P = np.zeros((max(n_users, 1), 1), dtype=float)
             self.Q = np.zeros((n_items, 1), dtype=float)
-            self.cf_pred_matrix = np.zeros((max(n_users, 1), n_items), dtype=float)
             self.item_cf_sim = np.zeros((n_items, n_items), dtype=float)
+            self.pos_item_cf_sim = np.zeros((n_items, n_items), dtype=float)
 
         # 5. Offline Evaluation (skipping users with |I_u^test| == 0 per Eq. 2.13, 2.14)
         self.offline_metrics = self._evaluate_offline(k=min(4, max(1, n_items - 1)))
@@ -310,6 +352,20 @@ class HybridRecommenderEngine:
         self.model_version = version_tag or f"hybrid-v1.{self.trained_at.strftime('%Y%m%d%H%M%S')}"
         self.artifact_path = self.save_artifact()
         return self.offline_metrics
+
+    def _compute_user_cf_norm(self, u_idx: int) -> np.ndarray:
+        """Compute blended Implicit ALS (0.70) + Item-kNN (0.30) normalized CF scores on-the-fly for one user."""
+        n_items = len(self.courses)
+        if self.P is None or self.Q is None or self.Z_matrix is None or u_idx >= self.P.shape[0]:
+            return np.zeros(n_items, dtype=float)
+        als_u = self.P[u_idx] @ self.Q.T
+        knn_u = (
+            _compute_user_knn_scores(self.Z_matrix[u_idx], self.pos_item_cf_sim, k=5)
+            if self.pos_item_cf_sim is not None and self.pos_item_cf_sim.size > 0
+            else np.zeros(n_items, dtype=float)
+        )
+        blended = 0.70 * _minmax_normalize(als_u) + 0.30 * _minmax_normalize(knn_u)
+        return _minmax_normalize(blended)
 
     def _evaluate_offline(self, k: int = 4) -> Dict[str, float]:
         if self.Z_matrix is None or self.Z_matrix.shape[0] == 0 or len(self.courses) < 2:
@@ -330,7 +386,7 @@ class HybridRecommenderEngine:
             p_u_cb = np.asarray(self.tfidf_matrix[train_items].T @ weights).ravel() / np.sum(weights)
             cb_raw = cosine_similarity(p_u_cb.reshape(1, -1), self.tfidf_matrix).ravel()
             cb_norm = _minmax_normalize(cb_raw)
-            cf_norm = _minmax_normalize(self.cf_pred_matrix[u_idx])
+            cf_norm = self._compute_user_cf_norm(u_idx)
 
             n_u = len(train_items)
             alpha = n_u / (n_u + config.HYBRID_TAU)
@@ -375,11 +431,11 @@ class HybridRecommenderEngine:
             "cb_sim_matrix": self.cb_sim_matrix,
             "P": self.P,
             "Q": self.Q,
-            "cf_pred_matrix": self.cf_pred_matrix,
+            "item_cf_sim": self.item_cf_sim,
             "bayesian_scores": self.bayesian_scores,
             "offline_metrics": self.offline_metrics,
         }
-        joblib.dump(payload, path)
+        joblib.dump(payload, path, compress=3)
         return path
 
     def recommend_for_user(
@@ -408,7 +464,7 @@ class HybridRecommenderEngine:
             p_u_cb = np.asarray(self.tfidf_matrix[pos].T @ weights).ravel() / float(np.sum(weights))
             cb_raw = cosine_similarity(p_u_cb.reshape(1, -1), self.tfidf_matrix).ravel()
             cb_norm = _minmax_normalize(cb_raw)
-            cf_norm = _minmax_normalize(self.cf_pred_matrix[u_i])
+            cf_norm = self._compute_user_cf_norm(u_i)
 
             final_scores = np.array(
                 [
@@ -473,6 +529,39 @@ class HybridRecommenderEngine:
             results.append(self._to_dto(course, reason, reason_type, match_pct))
             if len(results) >= limit:
                 break
+
+        # Item Cold-Start exploration slot: guarantee up to 1 relevant newly published course (i not in I_CF)
+        # is surfaced when warm hybrid scoring with small tau would otherwise crowd it out.
+        if (
+            config.ENABLE_NEW_ITEM_EXPLORATION_SLOT
+            and strategy == "HYBRID_ADAPTIVE"
+            and limit >= 4
+            and results
+            and not any(self.course_idx.get(r.courseId, -1) not in self.items_in_cf for r in results)
+        ):
+            chosen_ids = {r.courseId for r in results}
+            cold_candidates = [
+                idx
+                for idx in range(n_items)
+                if idx not in self.items_in_cf
+                and self.courses[idx].course_id not in exclude
+                and self.courses[idx].course_id not in chosen_ids
+                and float(cb_norm[idx]) >= config.ITEM_COLD_START_MIN_CB_SCORE
+            ]
+            if cold_candidates:
+                best_new_idx = max(cold_candidates, key=lambda idx: float(cb_norm[idx]))
+                new_course = self.courses[best_new_idx]
+                new_match = int(min(96, max(78, round(78 + float(cb_norm[best_new_idx]) * 18))))
+                new_dto = self._to_dto(
+                    new_course,
+                    f"Khóa học mới phù hợp hồ sơ {new_course.category}",
+                    "CONTENT",
+                    new_match,
+                )
+                if len(results) < limit:
+                    results.append(new_dto)
+                else:
+                    results[-1] = new_dto
 
         return results, alpha, strategy
 
