@@ -40,6 +40,14 @@ RED_ACC = "#B91C1C"
 LIGHT_BLUE = "#3B82F6"
 
 
+def vn_num(val: float, decimals: int = 4) -> str:
+    return f"{val:.{decimals}f}".replace(".", ",")
+
+
+def vn_int(val: int) -> str:
+    return f"{int(val):,}".replace(",", ".")
+
+
 def load_data() -> dict:
     return json.loads(RESULTS_JSON.read_text(encoding="utf-8"))
 
@@ -73,19 +81,19 @@ def plot_fig_5_2_model_comparison(data: dict) -> None:
         for bar in bars:
             h = bar.get_height()
             ax1.annotate(
-                f"{h:.4f}",
+                vn_num(h, 4),
                 xy=(bar.get_x() + bar.get_width() / 2, h),
                 xytext=(0, 3),
                 textcoords="offset points",
                 ha="center",
                 va="bottom",
-                fontsize=7.6,
+                fontsize=8.0,
                 color="#1E293B",
             )
     ax1.set_xticks(x)
-    ax1.set_xticklabels(labels, fontsize=8.5)
+    ax1.set_xticklabels(labels, fontsize=8.8)
     ax1.set_ylabel("Giá trị độ đo")
-    ax1.set_ylim(0, max(rec_all) * 1.24)
+    ax1.set_ylim(0, max(rec_all) * 1.25)
     ax1.set_title("(a) Toàn bộ tập kiểm thử (gồm học viên Cold-Start)")
     ax1.grid(axis="y")
     ax1.set_axisbelow(True)
@@ -101,20 +109,20 @@ def plot_fig_5_2_model_comparison(data: dict) -> None:
     for bar in bars_w:
         h = bar.get_height()
         ax2.annotate(
-            f"{h:.4f}",
+            vn_num(h, 4),
             xy=(bar.get_x() + bar.get_width() / 2, h),
             xytext=(0, 3),
             textcoords="offset points",
             ha="center",
             va="bottom",
-            fontsize=8.0,
+            fontsize=8.3,
             fontweight="bold",
             color="#1E293B",
         )
     ax2.set_xticks(x)
-    ax2.set_xticklabels(labels, fontsize=8.5)
+    ax2.set_xticklabels(labels, fontsize=8.8)
     ax2.set_ylabel("NDCG@10 (nhóm $n_u \\geq 1$)", color=NAVY)
-    ax2.set_ylim(0, max(ndcg_warm) * 1.28)
+    ax2.set_ylim(0, max(ndcg_warm) * 1.32)
     ax2.grid(axis="y")
     ax2.set_axisbelow(True)
     ax2.spines["top"].set_visible(False)
@@ -122,20 +130,20 @@ def plot_fig_5_2_model_comparison(data: dict) -> None:
     ax2_r = ax2.twinx()
     ax2_r.plot(x, cov_warm, color=RED_ACC, marker="D", linewidth=2.0, markersize=6, label="Catalog Coverage@10 (%, trục phải)")
     for xi, cv in zip(x, cov_warm):
-        offset_y = 8 if cv >= 88 else (9 if cv < 20 else -15)
+        offset_y = 9 if cv >= 88 else (10 if cv < 20 else -17)
         ax2_r.annotate(
-            f"{cv:.1f}%",
+            f"{vn_num(cv, 1)}%",
             xy=(xi, cv),
             xytext=(0, offset_y),
             textcoords="offset points",
             ha="center",
-            fontsize=8.0,
+            fontsize=8.3,
             color=RED_ACC,
             fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="none", alpha=0.88),
+            bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="none", alpha=0.9),
         )
     ax2_r.set_ylabel("Catalog Coverage@10 (%)", color=RED_ACC)
-    ax2_r.set_ylim(0, 116)
+    ax2_r.set_ylim(0, 118)
     ax2_r.spines["top"].set_visible(False)
     ax2.set_title("(b) Nhóm học viên có lịch sử ($n_u \\geq 1$): NDCG@10 vs. Độ bao phủ")
 
@@ -174,9 +182,9 @@ def plot_fig_5_3_subgroup_analysis(data: dict) -> None:
         ax1.plot(x, vals, label=mlbl, color=col, linestyle=ls, marker=mk, linewidth=2.1, markersize=6.5)
         if mkey == "Hybrid (tau=1)":
             for xi, v in zip(x, vals):
-                ax1.annotate(f"{v:.4f}", xy=(xi, v), xytext=(0, 8), textcoords="offset points", ha="center", fontsize=8.3, fontweight="bold", color=AMBER)
+                ax1.annotate(vn_num(v, 4), xy=(xi, v), xytext=(0, 8), textcoords="offset points", ha="center", fontsize=8.5, fontweight="bold", color=AMBER)
 
-    xlabels = [f"{lbl}\n(n={sub_d[bk]['n_users']:,})" for bk, lbl in bucket_keys]
+    xlabels = [f"{lbl}\n(n={vn_int(sub_d[bk]['n_users'])})" for bk, lbl in bucket_keys]
     ax1.set_xticks(x)
     ax1.set_xticklabels(xlabels, fontsize=8.5)
     ax1.set_ylabel("NDCG@10")
@@ -204,7 +212,7 @@ def plot_fig_5_3_subgroup_analysis(data: dict) -> None:
     for bars in (b_c, b_w):
         for bar in bars:
             h = bar.get_height()
-            ax2.annotate(f"{h:.1f}%", xy=(bar.get_x() + bar.get_width() / 2, h), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=8.0, color="#1E293B")
+            ax2.annotate(f"{vn_num(h, 1)}%", xy=(bar.get_x() + bar.get_width() / 2, h), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=8.2, color="#1E293B")
 
     ax2.set_xticks(x2)
     ax2.set_xticklabels([lbl for _, lbl in m_list], fontsize=8.8)
@@ -226,7 +234,7 @@ def plot_fig_5_4_longitudinal(data: dict) -> None:
     stages = data["exp3_longitudinal_retraining"]
     x = np.arange(len(stages))
     xlabels = [
-        f"{s['stage']} ({s['train_fraction_pct']}%)\n{s['train_interactions']:,} lượt\n(đến {s['cutoff_date'][:7]})"
+        f"{s['stage']} ({s['train_fraction_pct']}%)\n{vn_int(s['train_interactions'])} lượt\n(đến {s['cutoff_date'][:7]})"
         for s in stages
     ]
 
@@ -244,30 +252,30 @@ def plot_fig_5_4_longitudinal(data: dict) -> None:
     for xi, v1, v2, vp in zip(x, hyb_ndcg, hyb_rec, pop_ndcg):
         # Recall@10 always cleanly above its top curve
         ax1.annotate(
-            f"{v2:.4f}", xy=(xi, v2), xytext=(0, 8), textcoords="offset points",
+            vn_num(v2, 4), xy=(xi, v2), xytext=(0, 8), textcoords="offset points",
             ha="center", fontsize=8.5, fontweight="bold", color=TEAL,
             bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.82),
         )
         # Separate Hybrid NDCG and Popularity NDCG cleanly (cross between T3 and T4)
         if xi < 3:
             ax1.annotate(
-                f"{vp:.4f}", xy=(xi, vp), xytext=(0, 8), textcoords="offset points",
+                vn_num(vp, 4), xy=(xi, vp), xytext=(0, 8), textcoords="offset points",
                 ha="center", fontsize=8.0, color=SLATE,
                 bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.82),
             )
             ax1.annotate(
-                f"{v1:.4f}", xy=(xi, v1), xytext=(0, -15), textcoords="offset points",
+                vn_num(v1, 4), xy=(xi, v1), xytext=(0, -15), textcoords="offset points",
                 ha="center", fontsize=8.4, fontweight="bold", color=NAVY,
                 bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.85),
             )
         else:
             ax1.annotate(
-                f"{v1:.4f}", xy=(xi, v1), xytext=(0, 8), textcoords="offset points",
+                vn_num(v1, 4), xy=(xi, v1), xytext=(0, 8), textcoords="offset points",
                 ha="center", fontsize=8.5, fontweight="bold", color=NAVY,
                 bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.85),
             )
             ax1.annotate(
-                f"{vp:.4f}", xy=(xi, vp), xytext=(0, -14), textcoords="offset points",
+                vn_num(vp, 4), xy=(xi, vp), xytext=(0, -14), textcoords="offset points",
                 ha="center", fontsize=8.0, color=SLATE,
                 bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.82),
             )
@@ -283,7 +291,7 @@ def plot_fig_5_4_longitudinal(data: dict) -> None:
     bars = ax2.bar(x, warm_pct, width=0.42, color=AMBER, alpha=0.17, edgecolor=AMBER, linewidth=1.0, label="Tỷ lệ học viên thoát Cold-Start (%, trục phải)")
     for xi, wp in zip(x, warm_pct):
         ax2.annotate(
-            f"Warm: {wp:.1f}%",
+            f"Warm: {vn_num(wp, 1)}%",
             xy=(xi, 2.8),
             ha="center",
             va="bottom",
@@ -321,12 +329,12 @@ def plot_fig_5_5_tau_and_poisoning(data: dict) -> None:
     for xi, v in zip(x_pos, ndcgs):
         dx, dy = (-16, 8) if xi == 2 else (0, 8)
         ax1.annotate(
-            f"{v:.4f}", xy=(xi, v), xytext=(dx, dy), textcoords="offset points",
+            vn_num(v, 4), xy=(xi, v), xytext=(dx, dy), textcoords="offset points",
             ha="center", fontsize=8.2, fontweight="bold", color=NAVY,
             bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.85),
         )
     ax1.set_xticks(x_pos)
-    ax1.set_xticklabels([f"$\\tau={t:g}$" for t in taus], fontsize=9.0)
+    ax1.set_xticklabels([f"$\\tau={str(f'{t:g}').replace('.', '{,}')}$" for t in taus], fontsize=9.0)
     ax1.set_ylabel("NDCG@10 (nhóm $n_u \\geq 1$)", color=NAVY)
     ax1.set_ylim(min(ndcgs) * 0.86, max(ndcgs) * 1.12)
     ax1.grid(True)
@@ -337,7 +345,7 @@ def plot_fig_5_5_tau_and_poisoning(data: dict) -> None:
     for xi, c in zip(x_pos, covs):
         dx, dy = (16, -15) if xi == 2 else (0, -15)
         ax1_r.annotate(
-            f"{c:.1f}%", xy=(xi, c), xytext=(dx, dy), textcoords="offset points",
+            f"{vn_num(c, 1)}%", xy=(xi, c), xytext=(dx, dy), textcoords="offset points",
             ha="center", fontsize=8.0, color=TEAL, fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.85),
         )
@@ -358,10 +366,10 @@ def plot_fig_5_5_tau_and_poisoning(data: dict) -> None:
     b2 = ax2.bar(xb + w / 2, wi_g, width=w, color=TEAL, edgecolor="#0F172A", linewidth=0.6, label="Có bộ lọc (watched_seconds $\\geq 120\\text{s}$)")
     for bar in b1:
         h = bar.get_height()
-        ax2.annotate(f"{h:.2f}%", xy=(bar.get_x() + bar.get_width() / 2, h), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8.2, color=RED_ACC, fontweight="bold")
+        ax2.annotate(f"{vn_num(h, 2)}%", xy=(bar.get_x() + bar.get_width() / 2, h), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8.2, color=RED_ACC, fontweight="bold")
     for bar in b2:
         h = bar.get_height()
-        ax2.annotate(f"{h:.2f}%", xy=(bar.get_x() + bar.get_width() / 2, h), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8.2, color=TEAL, fontweight="bold")
+        ax2.annotate(f"{vn_num(h, 2)}%", xy=(bar.get_x() + bar.get_width() / 2, h), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8.2, color=TEAL, fontweight="bold")
 
     ax2.set_xticks(xb)
     ax2.set_xticklabels([f"{b} bot" for b in bots], fontsize=9.0)

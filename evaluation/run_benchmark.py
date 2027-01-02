@@ -747,6 +747,9 @@ def run_poisoning_stress_test(
     courses: List[CourseRecord],
     train_rev: pd.DataFrame,
     test_rev: pd.DataFrame,
+    factors: int = 16,
+    als_iterations: int = 12,
+    tau: float = 1.0,
 ) -> Dict[str, object]:
     """Inject fake bot accounts (watched_seconds=10 < 120, rating=5) targeting a low-ranked course."""
     # Pick a low-popularity real course from train_rev
@@ -814,7 +817,7 @@ def run_poisoning_stress_test(
             for u, c_i, z in triples:
                 Z[u_map[u], c_i] = max(Z[u_map[u], c_i], z)
 
-            P, Q = _fit_implicit_als(Z, factors=24, gamma=10.0, reg_lambda=0.1, iterations=10, seed=42)
+            P, Q = _fit_implicit_als(Z, factors=factors, gamma=10.0, reg_lambda=0.1, iterations=als_iterations, seed=42)
             in_top10 = 0
             eval_n = 0
             for su in sample_users:
@@ -830,7 +833,7 @@ def run_poisoning_stress_test(
                 p_u_cb = np.asarray(tfidf[pos].T @ Z[u_i, pos]).ravel() / float(Z[u_i, pos].sum())
                 cb_norm = _minmax_normalize(cosine_similarity(p_u_cb.reshape(1, -1), tfidf).ravel())
                 als_norm = _minmax_normalize(P[u_i] @ Q.T)
-                alpha = pos.size / (pos.size + 3.0)
+                alpha = pos.size / (pos.size + tau)
                 sc = alpha * als_norm + (1.0 - alpha) * cb_norm
                 sc[list(seen)] = -1e9
                 top10 = np.argsort(sc)[::-1][:10]
@@ -997,25 +1000,28 @@ def main() -> None:
 
     courses_80 = build_course_records(clean_courses, train_rev)
 
-    print("3) Running Exp 1 & 2: Main 5-model benchmark + Subgroup error analysis...")
+    main_factors = config.SVD_COMPONENTS  # 16 — aligned 100% with runtime production config
+    als_iterations = 12                   # unified across Exp 1, 2, 3, 4, 5 & app/ml_engine.py
+
+    print(f"3) Running Exp 1 & 2: Main 5-model benchmark (f={main_factors}, iter={als_iterations}) + Subgroup error analysis...")
     exp1_2 = evaluate_ranking_models(
-        courses_80, train_rev, test_rev, tau=3.0, factors=24, gamma=10.0, als_iterations=12, knn_k=10, compute_subgroups=True
+        courses_80, train_rev, test_rev, tau=3.0, factors=main_factors, gamma=10.0, als_iterations=als_iterations, knn_k=10, compute_subgroups=True
     )
     print("   Warm Users NDCG@10:", {m: v["ndcg_at_10"] for m, v in exp1_2["metrics_warm"].items()})
     print("   All Users  NDCG@10:", {m: v["ndcg_at_10"] for m, v in exp1_2["metrics_all"].items()})
 
     print("4) Running Explicit Rating RMSE/MAE (Biased MF Eq. 2.7-2.8 vs Baselines)...")
-    exp_rating = fit_biased_mf_explicit(train_rev, test_rev, factors=16, lr=0.01, reg=0.08, epochs=18, seed=42)
+    exp_rating = fit_biased_mf_explicit(train_rev, test_rev, factors=main_factors, lr=0.01, reg=0.08, epochs=18, seed=42)
     print("   Rating RMSE/MAE (warm):", exp_rating["warm_test"])
 
-    print("5) Running Exp 3: Longitudinal Incremental Retraining (Data hiện tại + tương lai: T1=25% -> T4=100%)...")
+    print(f"5) Running Exp 3: Longitudinal Incremental Retraining (f={main_factors}, iter={als_iterations}: T1=25% -> T4=100%)...")
     longitudinal = []
     for stage_idx, frac in enumerate([0.25, 0.50, 0.75, 1.00], start=1):
         sub_cutoff = train_rev["dt"].quantile(frac)
         tr_stage = train_rev[train_rev["dt"] <= sub_cutoff].copy()
         courses_stage = build_course_records(clean_courses, tr_stage)
         res_stage = evaluate_ranking_models(
-            courses_stage, tr_stage, test_rev, tau=3.0, factors=24, gamma=10.0, als_iterations=10, knn_k=10, compute_subgroups=False
+            courses_stage, tr_stage, test_rev, tau=3.0, factors=main_factors, gamma=10.0, als_iterations=als_iterations, knn_k=10, compute_subgroups=False
         )
         hyb3_all = res_stage["metrics_all"]["Hybrid (tau=3)"]
         hyb1_all = res_stage["metrics_all"]["Hybrid (tau=1)"]
@@ -1050,11 +1056,12 @@ def main() -> None:
     factor_sweep = []
     for f_val in [8, 16, 24, 32, 48]:
         r_f = evaluate_ranking_models(
-            courses_80, train_rev, test_rev, tau=3.0, factors=f_val, gamma=10.0, als_iterations=10, knn_k=10, compute_subgroups=False
+            courses_80, train_rev, test_rev, tau=3.0, factors=f_val, gamma=10.0, als_iterations=als_iterations, knn_k=10, compute_subgroups=False
         )
         als_w = r_f["metrics_warm"]["CF (Implicit ALS)"]
         hyb3_w = r_f["metrics_warm"]["Hybrid (tau=3)"]
         hyb1_w = r_f["metrics_warm"]["Hybrid (tau=1)"]
+        hyb1_a = r_f["metrics_all"]["Hybrid (tau=1)"]
         factor_sweep.append(
             {
                 "factors": f_val,
@@ -1062,13 +1069,18 @@ def main() -> None:
                 "als_warm_ndcg10": als_w["ndcg_at_10"],
                 "hybrid_tau3_warm_ndcg10": hyb3_w["ndcg_at_10"],
                 "hybrid_tau1_warm_ndcg10": hyb1_w["ndcg_at_10"],
+                "hybrid_tau1_all_ndcg10": hyb1_a["ndcg_at_10"],
+                "hybrid_tau1_all_recall10": hyb1_a["recall_at_10"],
                 "hybrid_tau1_warm_coverage10": hyb1_w["catalog_coverage_at_10"],
+                "hybrid_tau1_all_coverage10": hyb1_a["catalog_coverage_at_10"],
             }
         )
-        print(f"   f={f_val}: ALS NDCG@10={als_w['ndcg_at_10']}, Hybrid(tau=1) NDCG@10={hyb1_w['ndcg_at_10']}, fit={r_f['fit_time_als_sec']}s")
+        print(f"   f={f_val}: ALS NDCG@10={als_w['ndcg_at_10']}, Hybrid(tau=1) Warm={hyb1_w['ndcg_at_10']}, All={hyb1_a['ndcg_at_10']}, fit={r_f['fit_time_als_sec']}s")
 
-    print("7) Running Exp 5: Data Poisoning Stress Test...")
-    exp_poison = run_poisoning_stress_test(courses_80, train_rev, test_rev)
+    print(f"7) Running Exp 5: Data Poisoning Stress Test (f={main_factors}, iter={als_iterations}, tau={config.HYBRID_TAU})...")
+    exp_poison = run_poisoning_stress_test(
+        courses_80, train_rev, test_rev, factors=main_factors, als_iterations=als_iterations, tau=config.HYBRID_TAU
+    )
     print("   Poisoning results:", exp_poison["scenarios"])
 
     print("8) Running Exp 6: Live FastAPI Serving Latency & BrainZone Case Studies...")
@@ -1076,6 +1088,13 @@ def main() -> None:
     print("   Latency Cache Hit P95:", exp_sys["latency_me_cache_hit"]["p95_ms"], "ms; Cache Miss P95:", exp_sys["latency_me_cache_miss"]["p95_ms"], "ms")
 
     full_report = {
+        "benchmark_config": {
+            "main_factors": main_factors,
+            "als_iterations": als_iterations,
+            "hybrid_tau_runtime": config.HYBRID_TAU,
+            "implicit_gamma": config.IMPLICIT_GAMMA,
+            "knn_k": 10,
+        },
         "dataset_summary": data_stats,
         "exp1_exp2_main_and_subgroups": exp1_2,
         "exp1b_explicit_rating_rmse_mae": exp_rating,
